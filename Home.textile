@@ -1,0 +1,3 @@
+Welcome to the Faye wiki!
+
+# "Deploy best practices":https://github.com/faye/faye/wiki/Deploy-Best-Practices
