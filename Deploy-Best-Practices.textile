@@ -19,7 +19,7 @@ end
 before 'deploy:update_code', 'faye:stop'
 after 'deploy:finalize_update', 'faye:start'</pre>
 
-But your server may be restarted to Faye worker may be killed. So, the second way is more bulletproof. You will need to install "runit":http://smarden.org/runit/ monitoring utility and create the runit service. Here is example this service with RVM integration which was tested with Ubuntu 10.04 LTS and Rails 3.1:
+But your server may be restarted and the Faye worker will be killed. So, the second way is more bulletproof. You will need to install "runit":http://smarden.org/runit/ monitoring utility and create the runit service. Here is example this service with RVM integration which was tested with Ubuntu 10.04 LTS and Rails 3.1:
 
 <pre>#!/bin/sh
 exec 2>&1
