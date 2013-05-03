@@ -25,6 +25,7 @@ namespace :faye do
   end
 end
 </pre>
+<a href="https://github.com/code-gears/capistrano-recipes/blob/master/faye.rb">https://github.com/code-gears/capistrano-recipes/blob/master/faye.rb</a>
 
 Create template for Capistrano recipe (Server shell script):
 
@@ -92,6 +93,7 @@ restart|reload)
   ;;
 esac
 </pre>
+<a href="https://github.com/code-gears/capistrano-recipes/blob/master/templates/faye_init">https://github.com/code-gears/capistrano-recipes/blob/master/templates/faye_init</a>
 
 And paste string(load "config/recipes/faye") to deploy config file after all :set methods:
 
