@@ -1,4 +1,114 @@
-h4. Deployment in production
+h4. Deployment via Capistrano recipes
+
+Create Capistrano recipe:
+
+<pre #config/recipes/faye.rb>
+set_default(:faye_user) { user }
+set_default(:faye_pid) { "#{current_path}/tmp/pids/faye.pid" }
+
+namespace :faye do
+  desc "Setup Faye initializer"
+  task :setup, roles: :app do
+    template "faye_init", "/tmp/faye_init"
+    run "chmod +x /tmp/faye_init"
+    run "#{sudo} mv /tmp/faye_init /etc/init.d/faye_#{application}"
+    run "#{sudo} update-rc.d -f faye_#{application} defaults"
+  end
+  after "deploy:setup", "faye:setup"
+
+  %w[start stop restart].each do |command|
+    desc "#{command} faye"
+    task command, roles: :app do
+      run "service faye_#{application} #{command}"
+    end
+    after "deploy:#{command}", "faye:#{command}"
+  end
+end
+</pre>
+
+Create template for Capistrano recipe (Server shell script):
+
+<pre #config/recipes/templates/faye_init>
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          faye
+# Required-Start:    $remote_fs $syslog
+# Required-Stop:     $remote_fs $syslog
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Manage faye server
+# Description:       Start, stop, restart faye server for a specific application.
+### END INIT INFO
+set -e
+
+AS_USER=<%= faye_user %>
+RAILS_ENV=production
+APP_ROOT=<%= current_path %>
+FAYE_CONF="faye.ru"
+PID=<%= faye_pid %>
+CMD="cd <%= current_path %>; RAILS_ENV=$RAILS_ENV bundle exec rackup $FAYE_CONF -s thin -E $RAILS_ENV -D --pid $PID"
+
+set -u
+
+OLD_PIN="$PID.oldbin"
+
+sig () {
+  test -s "$PID" && kill -$1 `cat $PID`
+}
+
+oldsig () {
+  test -s $OLD_PIN && kill -$1 `cat $OLD_PIN`
+}
+
+run () {
+  if [ "$(id -un)" = "$AS_USER" ]; then
+    eval $1
+  else
+    su -c "$1" - $AS_USER
+  fi
+}
+
+case "$1" in
+start)
+  sig 0 && echo >&2 "Already running" && exit 0
+  run "$CMD"
+  ;;
+stop)
+  sig QUIT && exit 0
+  echo >&2 "Not running"
+  ;;
+force-stop)
+  sig TERM && exit 0
+  echo >&2 "Not running"
+  ;;
+restart|reload)
+  sig HUP && echo reloaded OK && exit 0
+  echo >&2 "Couldn't reload, starting '$CMD' instead"
+  run "$CMD"
+  ;;
+*)
+  echo >&2 "Usage: $0 <start|stop|restart|force-sto>"
+  exit 1
+  ;;
+esac
+</pre>
+
+And paste string(load "config/recipes/faye") to deploy config file after all :set methods:
+
+<pre #config/deploy.rb>
+set :user,        "deployer"
+set :application, "my_application"
+set :deploy_to,   "/home/#{user}/apps/#{application}"
+set :deploy_via,  :remote_cache
+set :use_sudo,    false
+
+...
+
+load "config/recipes/faye"
+
+</pre>
+
+h4. Easy deployment in production
 
 There are several ways to run Faye worker in deployment process. The easiest is to add such lines to your Capistrano recipe:
 
