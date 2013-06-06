@@ -2,7 +2,9 @@ h4. Deployment via Capistrano recipes
 
 Create Capistrano recipe:
 
-<pre #config/recipes/faye.rb>
+```ruby
+# config/recipes/faye.rb
+
 set_default(:faye_user) { user }
 set_default(:faye_pid) { "#{current_path}/tmp/pids/faye.pid" }
 
@@ -24,12 +26,14 @@ namespace :faye do
     after "deploy:#{command}", "faye:#{command}"
   end
 end
-</pre>
+```
 <a href="https://github.com/code-gears/capistrano-recipes/blob/master/faye.rb">https://github.com/code-gears/capistrano-recipes/blob/master/faye.rb</a>
 
 Create template for Capistrano recipe (Server shell script):
 
-<pre #config/recipes/templates/faye_init>
+```sh
+# config/recipes/templates/faye_init
+
 #!/bin/sh
 ### BEGIN INIT INFO
 # Provides:          faye
@@ -92,12 +96,14 @@ restart|reload)
   exit 1
   ;;
 esac
-</pre>
+```
 <a href="https://github.com/code-gears/capistrano-recipes/blob/master/templates/faye_init">https://github.com/code-gears/capistrano-recipes/blob/master/templates/faye_init</a>
 
 And paste string(load "config/recipes/faye") to deploy config file after all :set methods:
 
-<pre #config/deploy.rb>
+```ruby
+#config/deploy.rb
+
 set :user,        "deployer"
 set :application, "my_application"
 set :deploy_to,   "/home/#{user}/apps/#{application}"
@@ -108,13 +114,15 @@ set :use_sudo,    false
 
 load "config/recipes/faye"
 
-</pre>
+```
 
 h4. Easy deployment in production
 
 There are several ways to run Faye worker in deployment process. The easiest is to add such lines to your Capistrano recipe:
 
-<pre># config/deploy.rb
+```ruby
+# config/deploy.rb
+
 # content of your recipe
 set :faye_pid, "#{deploy_to}/shared/pids/faye.pid"
 set :faye_config, "#{deploy_to}/current/faye.ru"
@@ -129,11 +137,14 @@ namespace :faye do
   end
 end
 before 'deploy:update_code', 'faye:stop'
-after 'deploy:finalize_update', 'faye:start'</pre>
+after 'deploy:finalize_update', 'faye:start'
+```
 
 But your server may be restarted and the Faye worker will be killed. So, the second way is more bulletproof. You will need to install "runit":http://smarden.org/runit/ monitoring utility and create the runit service. Here is example this service with RVM integration which was tested with Ubuntu 10.04 LTS and Rails 3.1:
 
-<pre>#!/bin/sh
+```sh
+#!/bin/sh
+
 exec 2>&1
 export USER=deploy
 export RAILS_ENV=production
@@ -142,4 +153,5 @@ FAYE_CONF="$APP_ROOT/current/faye.ru"
 FAYE="/usr/local/rvm/bin/rvm ree@my_project exec bundle exec rackup $FAYE_CONF -s thin -E $RAILS_ENV --pid $APP_ROOT/shared/pids/faye.pid"
 echo $FAYE
 cd $APP_ROOT/current
-exec $FAYE</pre>
+exec $FAYE
+```
