@@ -1,4 +1,4 @@
-h4. Deployment via Capistrano recipes
+#### Deployment via Capistrano recipes
 
 Create Capistrano recipe:
 
@@ -116,7 +116,7 @@ load "config/recipes/faye"
 
 ```
 
-h4. Easy deployment in production
+#### Easy deployment in production
 
 There are several ways to run Faye worker in deployment process. The easiest is to add such lines to your Capistrano recipe:
 
