@@ -2,4 +2,4 @@ Welcome to the Faye wiki!
 
 # "Deploy best practices":https://github.com/faye/faye/wiki/Deploy-Best-Practices
 # "Realtime Mini-Chat with Rails and Faye":http://www.sitepoint.com/realtime-mini-chat-rails-faye/ (an article on Sitepoint)
-# "rails 4 example project (working with heroku)":https://github.com/TheNotary/faye_rails_example
+# "Rails 4 example project (works on heroku)":https://github.com/TheNotary/faye_rails_example
